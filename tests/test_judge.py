@@ -28,5 +28,8 @@ def test_kimi_judge_posts_without_leaking_key() -> None:
         actual=WatchdogCommit(sha="abc", title="Fix bug", summary="Faithfully summarizes the bug fix."),
     )
     assert result.score == 0.75
+    assert str(requests[0].url) == "https://api.moonshot.ai/v1/chat/completions"
     assert requests[0].headers["authorization"] == "Bearer secret-key"
-    assert "secret-key" not in requests[0].content.decode()
+    body = requests[0].content.decode()
+    assert "secret-key" not in body
+    assert '"temperature":1' in body

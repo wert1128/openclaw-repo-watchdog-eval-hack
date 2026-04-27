@@ -22,7 +22,7 @@ class EvalConfig:
     model_a: str = "deepseek/deepseek-v4-flash"
     model_b: str = "deepseek/deepseek-v4-pro"
     base_url: str = "http://127.0.0.1:18789"
-    moonshot_base_url: str = "https://api.moonshot.cn/v1"
+    moonshot_base_url: str = "https://api.moonshot.ai/v1"
     judge_model: str = "moonshot/kimi-k2.6"
     kimi_api_key_env: str = "KIMI_API_KEY"
     gateway_token_env: str = "OPENCLAW_GATEWAY_TOKEN"

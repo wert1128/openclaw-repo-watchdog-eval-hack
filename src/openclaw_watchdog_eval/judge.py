@@ -46,7 +46,7 @@ class KimiJudge:
             json={
                 "model": self.config.judge_model.removeprefix("moonshot/"),
                 "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0,
+                "temperature": 1,
             },
         )
         if response.status_code != 200:
