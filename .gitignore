@@ -8,3 +8,8 @@ transcripts/*.json
 report.md
 run_results.json
 openclaw-workspace/
+ground_truth/*.json
+transcripts/native-memory/*.json
+native_run_results.json
+native_report.md
+openclaw-native-workspaces/

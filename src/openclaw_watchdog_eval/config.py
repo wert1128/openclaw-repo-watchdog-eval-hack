@@ -53,6 +53,33 @@ class EvalConfig:
         return self.project_root / "openclaw-workspace"
 
     @property
+    def native_ground_truth_path(self) -> Path:
+        return self.project_root / "ground_truth" / "native_memory_ground_truth.json"
+
+    @property
+    def native_transcripts_dir(self) -> Path:
+        return self.project_root / "transcripts" / "native-memory"
+
+    @property
+    def native_results_path(self) -> Path:
+        return self.project_root / "native_run_results.json"
+
+    @property
+    def native_report_path(self) -> Path:
+        return self.project_root / "native_report.md"
+
+    @property
+    def native_workspaces_dir(self) -> Path:
+        return self.project_root / "openclaw-native-workspaces"
+
+    def native_eval_agent(self, model: str) -> str:
+        safe_model = model.replace("/", "-").replace("_", "-")
+        return f"{self.eval_agent}-native-{safe_model}"
+
+    def native_workspace(self, model: str) -> Path:
+        return self.native_workspaces_dir / self.native_eval_agent(model)
+
+    @property
     def chat_completions_url(self) -> str:
         return f"{self.base_url.rstrip('/')}/v1/chat/completions"
 
