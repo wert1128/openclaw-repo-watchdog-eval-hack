@@ -48,3 +48,24 @@ def test_client_adds_gateway_token_header(monkeypatch) -> None:
     client = OpenClawClient(EvalConfig(), transport=httpx.MockTransport(handler))
     client.complete(model="deepseek/deepseek-v4-flash", messages=[{"role": "user", "content": "hi"}])
     assert requests[0].headers["authorization"] == "Bearer gateway-secret"
+
+
+def test_complete_accepts_agent_override() -> None:
+    captured = {}
+
+    def handler(request):
+        captured["agent"] = request.headers["x-openclaw-agent-id"]
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"new_commits":[]}'}}]},
+        )
+
+    config = EvalConfig()
+    client = OpenClawClient(config, transport=httpx.MockTransport(handler))
+    client.complete(
+        model="deepseek/deepseek-v4-flash",
+        messages=[{"role": "user", "content": "hi"}],
+        agent_id="eval-watchdog-native-deepseek-deepseek-v4-flash",
+    )
+
+    assert captured["agent"] == "eval-watchdog-native-deepseek-deepseek-v4-flash"

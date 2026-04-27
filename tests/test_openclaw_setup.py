@@ -55,3 +55,36 @@ def test_missing_kimi_key_has_actionable_message(monkeypatch) -> None:
     monkeypatch.delenv("KIMI_API_KEY", raising=False)
     with pytest.raises(OpenClawPreflightError, match="KIMI_API_KEY"):
         require_kimi_key(EvalConfig())
+
+
+def test_native_workspace_files_allow_live_github(tmp_path) -> None:
+    from openclaw_watchdog_eval.openclaw_setup import native_watchdog_workspace_files
+
+    files = native_watchdog_workspace_files("openclaw/openclaw")
+
+    assert "AGENTS.md" in files
+    assert "live GitHub" in files["AGENTS.md"]
+    assert "Do not use OpenAI" in files["AGENTS.md"]
+    assert "commit fixture" not in files["AGENTS.md"]
+
+
+def test_native_agent_delete_command_is_forceful(monkeypatch) -> None:
+    from openclaw_watchdog_eval.config import EvalConfig
+    from openclaw_watchdog_eval.openclaw_setup import delete_native_agent
+
+    calls = []
+
+    def fake_run_openclaw(args, timeout_seconds=60.0):
+        calls.append(args)
+
+        class Result:
+            returncode = 0
+            stdout = "{}"
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr("openclaw_watchdog_eval.openclaw_setup.run_openclaw", fake_run_openclaw)
+    delete_native_agent(EvalConfig(), "deepseek/deepseek-v4-flash")
+
+    assert calls == [["agents", "delete", "eval-watchdog-native-deepseek-deepseek-v4-flash", "--force", "--json"]]

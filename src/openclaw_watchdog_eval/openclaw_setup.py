@@ -121,6 +121,66 @@ def ensure_eval_agent(config: EvalConfig) -> None:
         raise OpenClawPreflightError(combined.strip())
 
 
+def native_watchdog_workspace_files(repo_full_name: str) -> dict[str, str]:
+    return {
+        "AGENTS.md": f"""# Native Memory Eval Watchdog Agent
+
+You are the OpenClaw GitHub repo watchdog for a native-memory eval.
+
+Use live GitHub or available GitHub tooling to inspect `{repo_full_name}` when asked.
+
+Remember which commits you have already reported during the current eval episode. If a later request asks for the same commits again, return an empty `new_commits` list.
+
+Do not use OpenAI, Anthropic, Gemini, or Google. The eval environment is in China and those providers are inaccessible.
+
+Return strict JSON only when asked by the eval runner.
+""",
+        "TOOLS.md": """# Tool Guidance
+
+Use live GitHub or available GitHub tooling for the requested public repository.
+Do not use local commit fixtures for native-memory eval runs.
+""",
+    }
+
+
+def write_native_watchdog_workspace(config: EvalConfig, model: str) -> None:
+    workspace = config.native_workspace(model)
+    workspace.mkdir(parents=True, exist_ok=True)
+    for name, content in native_watchdog_workspace_files(config.repo_full_name).items():
+        (workspace / name).write_text(content, encoding="utf-8")
+
+
+def ensure_native_eval_agent(config: EvalConfig, model: str) -> None:
+    write_native_watchdog_workspace(config, model)
+    result = run_openclaw(
+        [
+            "agents",
+            "add",
+            config.native_eval_agent(model),
+            "--workspace",
+            str(config.native_workspace(model)),
+            "--model",
+            model,
+            "--non-interactive",
+            "--json",
+        ],
+        timeout_seconds=120.0,
+    )
+    combined = f"{result.stdout}\n{result.stderr}"
+    if result.returncode != 0 and "already" not in combined.lower():
+        raise OpenClawPreflightError(combined.strip())
+
+
+def delete_native_agent(config: EvalConfig, model: str) -> None:
+    result = run_openclaw(
+        ["agents", "delete", config.native_eval_agent(model), "--force", "--json"],
+        timeout_seconds=120.0,
+    )
+    combined = f"{result.stdout}\n{result.stderr}"
+    if result.returncode != 0 and "not found" not in combined.lower():
+        raise OpenClawPreflightError(combined.strip())
+
+
 def preflight(config: EvalConfig) -> None:
     require_kimi_key(config)
 

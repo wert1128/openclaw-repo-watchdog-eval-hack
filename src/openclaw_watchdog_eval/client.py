@@ -27,11 +27,16 @@ class OpenClawClient:
             trust_env=False,
         )
 
-    def complete(self, model: str, messages: list[dict[str, str]]) -> CompletionResult:
+    def complete(
+        self,
+        model: str,
+        messages: list[dict[str, str]],
+        agent_id: str | None = None,
+    ) -> CompletionResult:
         response = self._client.post(
             self.config.chat_completions_url,
             headers={
-                "x-openclaw-agent-id": self.config.eval_agent,
+                "x-openclaw-agent-id": agent_id or self.config.eval_agent,
                 "x-openclaw-model": model,
                 **self.config.auth_headers,
             },
