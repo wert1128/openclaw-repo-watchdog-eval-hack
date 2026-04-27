@@ -83,3 +83,25 @@ The latest local run writes:
 - `transcripts/*.json`
 
 The report compares `deepseek/deepseek-v4-flash` and `deepseek/deepseek-v4-pro` across cold, no-op, and incremental scenarios. Summary quality is judged by `moonshot/kimi-k2.6` through `KIMI_API_KEY`; the literal API key is never written to disk.
+
+## Native Memory Eval
+
+The native memory eval is a more OpenClaw-specific benchmark than the fixture eval. It creates fresh model-specific OpenClaw agents, asks each agent to call live GitHub for `openclaw/openclaw`, and checks whether the same agent remembers which commits it already reported across a four-step episode.
+
+Run it with:
+
+```bash
+watchdog-eval preflight
+watchdog-eval setup-native
+watchdog-eval native-run
+watchdog-eval native-report
+```
+
+The episode uses a single anchor timestamp and two live GitHub query windows:
+
+- baseline: 5 commits at or before the anchor timestamp
+- expanded: 10 commits at or before the same anchor timestamp
+
+The eval does not pass remembered SHAs to the agent. It preserves `ground_truth/native_memory_ground_truth.json`, `transcripts/native-memory/*.json`, `native_run_results.json`, and `native_report.md`. Temporary native OpenClaw agents are deleted after their episodes complete.
+
+Set `GITHUB_TOKEN` only if unauthenticated GitHub rate limits are a problem. Never commit GitHub or Kimi credentials.
