@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+fixtures/openclaw_commits.json
+scenarios/*.json
+transcripts/*.json
+report.md
+run_results.json
+openclaw-workspace/
