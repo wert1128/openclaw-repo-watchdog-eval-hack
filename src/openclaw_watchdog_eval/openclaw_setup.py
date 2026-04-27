@@ -154,6 +154,7 @@ def preflight(config: EvalConfig) -> None:
 
     probe = httpx.post(
         config.chat_completions_url,
+        headers=config.auth_headers,
         json={"model": config.model_a, "messages": [{"role": "user", "content": "Reply with OK only."}]},
         timeout=30,
     )

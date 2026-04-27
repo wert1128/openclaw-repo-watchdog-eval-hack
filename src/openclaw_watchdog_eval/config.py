@@ -25,6 +25,7 @@ class EvalConfig:
     moonshot_base_url: str = "https://api.moonshot.cn/v1"
     judge_model: str = "moonshot/kimi-k2.6"
     kimi_api_key_env: str = "KIMI_API_KEY"
+    gateway_token_env: str = "OPENCLAW_GATEWAY_TOKEN"
     eval_agent: str = "eval-watchdog"
     project_root: Path = Path("/Users/michael/OpenClawEvalDemo/openclaw-repo-watchdog-eval")
     repo_full_name: str = "openclaw/openclaw"
@@ -54,6 +55,14 @@ class EvalConfig:
     @property
     def chat_completions_url(self) -> str:
         return f"{self.base_url.rstrip('/')}/v1/chat/completions"
+
+    @property
+    def gateway_token(self) -> str:
+        return os.environ.get(self.gateway_token_env, "").strip()
+
+    @property
+    def auth_headers(self) -> dict[str, str]:
+        return {"authorization": f"Bearer {self.gateway_token}"} if self.gateway_token else {}
 
     @classmethod
     def from_env(cls) -> "EvalConfig":

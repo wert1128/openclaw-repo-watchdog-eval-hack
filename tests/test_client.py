@@ -31,3 +31,19 @@ def test_client_posts_model_override_and_agent_header() -> None:
     body = requests[0].read().decode()
     assert "deepseek/deepseek-v4-pro" in body
     assert requests[0].headers["x-openclaw-agent-id"] == "eval-watchdog"
+
+
+def test_client_adds_gateway_token_header(monkeypatch) -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": "{\"new_commits\":[]}"}}]},
+        )
+
+    monkeypatch.setenv("OPENCLAW_GATEWAY_TOKEN", "gateway-secret")
+    client = OpenClawClient(EvalConfig(), transport=httpx.MockTransport(handler))
+    client.complete(model="deepseek/deepseek-v4-flash", messages=[{"role": "user", "content": "hi"}])
+    assert requests[0].headers["authorization"] == "Bearer gateway-secret"
