@@ -30,3 +30,7 @@ def test_native_memory_paths_and_agent_ids(tmp_path) -> None:
     assert config.native_report_path == tmp_path / "native_report.md"
     assert config.native_workspaces_dir == tmp_path / "openclaw-native-workspaces"
     assert config.native_eval_agent("deepseek/deepseek-v4-flash") == "eval-watchdog-native-deepseek-deepseek-v4-flash"
+    assert config.native_eval_agent("deepseek/custom_model") == "eval-watchdog-native-deepseek-custom-model"
+    assert config.native_workspace("deepseek/custom_model") == (
+        tmp_path / "openclaw-native-workspaces" / "eval-watchdog-native-deepseek-custom-model"
+    )
