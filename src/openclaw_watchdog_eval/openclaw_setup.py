@@ -151,6 +151,7 @@ def write_native_watchdog_workspace(config: EvalConfig, model: str) -> None:
 
 
 def ensure_native_eval_agent(config: EvalConfig, model: str) -> None:
+    delete_native_agent(config, model)
     write_native_watchdog_workspace(config, model)
     result = run_openclaw(
         [

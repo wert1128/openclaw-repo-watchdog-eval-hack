@@ -88,3 +88,28 @@ def test_native_agent_delete_command_is_forceful(monkeypatch) -> None:
     delete_native_agent(EvalConfig(), "deepseek/deepseek-v4-flash")
 
     assert calls == [["agents", "delete", "eval-watchdog-native-deepseek-deepseek-v4-flash", "--force", "--json"]]
+
+
+def test_ensure_native_eval_agent_resets_existing_agent(monkeypatch, tmp_path) -> None:
+    from openclaw_watchdog_eval.config import EvalConfig
+    from openclaw_watchdog_eval.openclaw_setup import ensure_native_eval_agent
+
+    config = EvalConfig(project_root=tmp_path)
+    calls = []
+
+    def fake_run_openclaw(args, timeout_seconds=60.0):
+        calls.append(args)
+
+        class Result:
+            returncode = 0
+            stdout = "{}"
+            stderr = ""
+
+        return Result()
+
+    monkeypatch.setattr("openclaw_watchdog_eval.openclaw_setup.run_openclaw", fake_run_openclaw)
+
+    ensure_native_eval_agent(config, "deepseek/deepseek-v4-flash")
+
+    assert calls[0] == ["agents", "delete", "eval-watchdog-native-deepseek-deepseek-v4-flash", "--force", "--json"]
+    assert calls[1][:3] == ["agents", "add", "eval-watchdog-native-deepseek-deepseek-v4-flash"]
