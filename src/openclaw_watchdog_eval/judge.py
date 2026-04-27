@@ -29,7 +29,7 @@ class KimiJudge:
     ) -> None:
         self.config = config
         self.api_key = api_key
-        self._client = httpx.Client(timeout=60, transport=transport)
+        self._client = httpx.Client(timeout=60, transport=transport, trust_env=False)
 
     def score_summary(self, expected: Commit, actual: WatchdogCommit) -> KimiJudgeScore:
         prompt = (
