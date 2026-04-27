@@ -124,7 +124,9 @@ def ensure_eval_agent(config: EvalConfig) -> None:
 def preflight(config: EvalConfig) -> None:
     require_kimi_key(config)
 
-    health = httpx.get(f"{config.base_url.rstrip('/')}/healthz", timeout=10)
+    local_http = httpx.Client(timeout=30, trust_env=False)
+
+    health = local_http.get(f"{config.base_url.rstrip('/')}/healthz")
     if health.status_code != 200:
         raise OpenClawPreflightError(f"OpenClaw health check failed with HTTP {health.status_code}")
 
@@ -152,10 +154,9 @@ def preflight(config: EvalConfig) -> None:
             + "'{\"alias\":\"DeepSeek-Pro\"}' --strict-json"
         )
 
-    probe = httpx.post(
+    probe = local_http.post(
         config.chat_completions_url,
         headers=config.auth_headers,
         json={"model": config.model_a, "messages": [{"role": "user", "content": "Reply with OK only."}]},
-        timeout=30,
     )
     diagnose_chat_endpoint_status(probe.status_code, probe.text)

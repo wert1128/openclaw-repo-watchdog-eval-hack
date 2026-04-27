@@ -24,6 +24,7 @@ class OpenClawClient:
         self._client = httpx.Client(
             timeout=config.request_timeout_seconds,
             transport=transport,
+            trust_env=False,
         )
 
     def complete(self, model: str, messages: list[dict[str, str]]) -> CompletionResult:
