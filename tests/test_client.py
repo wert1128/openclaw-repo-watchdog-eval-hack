@@ -29,7 +29,8 @@ def test_client_posts_model_override_and_agent_header() -> None:
     )
     assert response.content == "{\"new_commits\":[]}"
     body = requests[0].read().decode()
-    assert "deepseek/deepseek-v4-pro" in body
+    assert "\"model\":\"openclaw\"" in body
+    assert requests[0].headers["x-openclaw-model"] == "deepseek/deepseek-v4-pro"
     assert requests[0].headers["x-openclaw-agent-id"] == "eval-watchdog"
 
 

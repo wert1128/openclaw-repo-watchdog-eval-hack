@@ -156,7 +156,7 @@ def preflight(config: EvalConfig) -> None:
 
     probe = local_http.post(
         config.chat_completions_url,
-        headers=config.auth_headers,
-        json={"model": config.model_a, "messages": [{"role": "user", "content": "Reply with OK only."}]},
+        headers={"x-openclaw-model": config.model_a, **config.auth_headers},
+        json={"model": "openclaw", "messages": [{"role": "user", "content": "Reply with OK only."}]},
     )
     diagnose_chat_endpoint_status(probe.status_code, probe.text)
