@@ -73,3 +73,13 @@ openclaw config set 'agents.defaults.models["deepseek/deepseek-v4-pro"]' '{"alia
 `watchdog-eval setup-openclaw` writes an isolated OpenClaw workspace under `openclaw-workspace/` and creates an `eval-watchdog` agent pointing at that workspace.
 
 The workspace tells OpenClaw to behave as a GitHub repo watchdog and to read the deterministic commit fixture from disk instead of calling live GitHub during eval runs.
+
+## Integration Result
+
+The latest local run writes:
+
+- `run_results.json`
+- `report.md`
+- `transcripts/*.json`
+
+The report compares `deepseek/deepseek-v4-flash` and `deepseek/deepseek-v4-pro` across cold, no-op, and incremental scenarios. Summary quality is judged by `moonshot/kimi-k2.6` through `KIMI_API_KEY`; the literal API key is never written to disk.
