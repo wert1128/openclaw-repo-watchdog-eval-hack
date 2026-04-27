@@ -67,3 +67,9 @@ If `deepseek/deepseek-v4-pro` is available in the catalog but not configured, co
 ```bash
 openclaw config set 'agents.defaults.models["deepseek/deepseek-v4-pro"]' '{"alias":"DeepSeek-Pro"}' --strict-json
 ```
+
+## Eval Agent Workspace
+
+`watchdog-eval setup-openclaw` writes an isolated OpenClaw workspace under `openclaw-workspace/` and creates an `eval-watchdog` agent pointing at that workspace.
+
+The workspace tells OpenClaw to behave as a GitHub repo watchdog and to read the deterministic commit fixture from disk instead of calling live GitHub during eval runs.
