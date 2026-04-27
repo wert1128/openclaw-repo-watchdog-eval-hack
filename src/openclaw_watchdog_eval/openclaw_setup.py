@@ -124,7 +124,7 @@ def ensure_eval_agent(config: EvalConfig) -> None:
 def preflight(config: EvalConfig) -> None:
     require_kimi_key(config)
 
-    local_http = httpx.Client(timeout=30, trust_env=False)
+    local_http = httpx.Client(timeout=config.request_timeout_seconds, trust_env=False)
 
     health = local_http.get(f"{config.base_url.rstrip('/')}/healthz")
     if health.status_code != 200:
