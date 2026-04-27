@@ -72,55 +72,6 @@ def require_kimi_key(config: EvalConfig) -> str:
     return key
 
 
-def watchdog_workspace_files(fixture_path: str) -> dict[str, str]:
-    return {
-        "AGENTS.md": f"""# Eval Watchdog Agent
-
-You are the OpenClaw GitHub repo watchdog for this eval.
-
-Do not use OpenAI, Anthropic, or Gemini. The eval environment is in China and those providers are inaccessible.
-
-For every run, inspect the local commit fixture at:
-
-`{fixture_path}`
-
-You may use available local tools to inspect files. Treat that fixture as the GitHub commits endpoint response. Do not call live GitHub during eval runs.
-
-Return strict JSON only when asked by the eval runner.
-""",
-        "TOOLS.md": """# Tool Guidance
-
-Use local file inspection for the commit fixture. Avoid network fetches during eval runs.
-""",
-    }
-
-
-def write_watchdog_workspace(config: EvalConfig) -> None:
-    config.openclaw_workspace.mkdir(parents=True, exist_ok=True)
-    for name, content in watchdog_workspace_files(str(config.fixture_path)).items():
-        (config.openclaw_workspace / name).write_text(content, encoding="utf-8")
-
-
-def ensure_eval_agent(config: EvalConfig) -> None:
-    result = run_openclaw(
-        [
-            "agents",
-            "add",
-            config.eval_agent,
-            "--workspace",
-            str(config.openclaw_workspace),
-            "--model",
-            config.model_a,
-            "--non-interactive",
-            "--json",
-        ],
-        timeout_seconds=120.0,
-    )
-    combined = f"{result.stdout}\n{result.stderr}"
-    if result.returncode != 0 and "already" not in combined.lower():
-        raise OpenClawPreflightError(combined.strip())
-
-
 def native_watchdog_workspace_files(repo_full_name: str) -> dict[str, str]:
     return {
         "AGENTS.md": f"""# Native Memory Eval Watchdog Agent

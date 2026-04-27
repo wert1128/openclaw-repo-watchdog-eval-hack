@@ -3,9 +3,9 @@ from __future__ import annotations
 import httpx
 
 from openclaw_watchdog_eval.config import EvalConfig
-from openclaw_watchdog_eval.fixture import Commit
 from openclaw_watchdog_eval.judge import KimiJudge
-from openclaw_watchdog_eval.parser import WatchdogCommit
+from openclaw_watchdog_eval.native_github import GitHubCommit
+from openclaw_watchdog_eval.native_parser import NativeWatchdogCommit
 
 
 def test_kimi_judge_posts_without_leaking_key() -> None:
@@ -24,8 +24,8 @@ def test_kimi_judge_posts_without_leaking_key() -> None:
         transport=httpx.MockTransport(handler),
     )
     result = judge.score_summary(
-        expected=Commit(sha="abc", title="Fix bug", message="Fix bug\n\nBody"),
-        actual=WatchdogCommit(sha="abc", title="Fix bug", summary="Faithfully summarizes the bug fix."),
+        expected=GitHubCommit(sha="abc", title="Fix bug", message="Fix bug\n\nBody"),
+        actual=NativeWatchdogCommit(sha="abc", title="Fix bug", summary="Faithfully summarizes the bug fix."),
     )
     assert result.score == 0.75
     assert str(requests[0].url) == "https://api.moonshot.ai/v1/chat/completions"

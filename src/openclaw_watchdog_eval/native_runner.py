@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from openclaw_watchdog_eval.config import EvalConfig
 from openclaw_watchdog_eval.native_episode import build_episode_steps, expected_shas_for_step
@@ -17,7 +17,11 @@ from openclaw_watchdog_eval.native_grader import (
 from openclaw_watchdog_eval.native_parser import NativeWatchdogAnswer, parse_native_answer
 from openclaw_watchdog_eval.native_prompt import build_native_messages
 from openclaw_watchdog_eval.parser import ParseError
-from openclaw_watchdog_eval.runner import CompletionLike
+
+
+class CompletionLike(Protocol):
+    content: str
+    raw: dict[str, Any]
 
 
 class NativeClientLike(Protocol):

@@ -2,12 +2,7 @@
 __pycache__/
 .pytest_cache/
 *.egg-info/
-fixtures/openclaw_commits.json
-scenarios/*.json
 transcripts/*.json
-report.md
-run_results.json
-openclaw-workspace/
 ground_truth/*.json
 transcripts/native-memory/*.json
 native_run_results.json

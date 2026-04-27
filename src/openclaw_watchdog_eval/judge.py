@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from typing import Protocol
 
 import httpx
 
 from openclaw_watchdog_eval.config import EvalConfig
-from openclaw_watchdog_eval.fixture import Commit
-from openclaw_watchdog_eval.parser import WatchdogCommit, extract_json_text
+from openclaw_watchdog_eval.parser import extract_json_text
 
 
 class JudgeError(RuntimeError):
@@ -18,6 +18,16 @@ class JudgeError(RuntimeError):
 class KimiJudgeScore:
     score: float
     reason: str
+
+
+class ExpectedCommitLike(Protocol):
+    title: str
+    message: str
+
+
+class ActualCommitLike(Protocol):
+    title: str
+    summary: str
 
 
 class KimiJudge:
@@ -31,7 +41,7 @@ class KimiJudge:
         self.api_key = api_key
         self._client = httpx.Client(timeout=60, transport=transport, trust_env=False)
 
-    def score_summary(self, expected: Commit, actual: WatchdogCommit) -> KimiJudgeScore:
+    def score_summary(self, expected: ExpectedCommitLike, actual: ActualCommitLike) -> KimiJudgeScore:
         prompt = (
             "Score whether the actual summary faithfully and concisely summarizes the expected commit. "
             "Return strict JSON only: {\"score\": number between 0 and 1, \"reason\": string}.\n\n"

@@ -9,7 +9,6 @@ from openclaw_watchdog_eval.openclaw_setup import (
     configured_model_ids,
     deepseek_catalog_model_ids,
     diagnose_chat_endpoint_status,
-    watchdog_workspace_files,
 )
 
 
@@ -39,13 +38,6 @@ def test_deepseek_catalog_model_ids_from_json() -> None:
 def test_chat_endpoint_404_has_actionable_message() -> None:
     with pytest.raises(OpenClawPreflightError, match="gateway.http.endpoints.chatCompletions.enabled"):
         diagnose_chat_endpoint_status(404, "Not Found")
-
-
-def test_watchdog_workspace_files_include_fixture_instruction() -> None:
-    files = watchdog_workspace_files("/tmp/fixture.json")
-    assert "AGENTS.md" in files
-    assert "/tmp/fixture.json" in files["AGENTS.md"]
-    assert "Do not use OpenAI, Anthropic, or Gemini" in files["AGENTS.md"]
 
 
 def test_missing_kimi_key_has_actionable_message(monkeypatch) -> None:

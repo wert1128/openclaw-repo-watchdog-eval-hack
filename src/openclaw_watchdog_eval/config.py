@@ -29,28 +29,11 @@ class EvalConfig:
     eval_agent: str = "eval-watchdog"
     project_root: Path = Path("/Users/michael/OpenClawEvalDemo/openclaw-repo-watchdog-eval")
     repo_full_name: str = "openclaw/openclaw"
-    fixture_until: str = "2026-04-27T00:00:00Z"
     request_timeout_seconds: float = 300.0
 
     def __post_init__(self) -> None:
         _reject_blocked_model(self.model_a)
         _reject_blocked_model(self.model_b)
-
-    @property
-    def fixture_path(self) -> Path:
-        return self.project_root / "fixtures" / "openclaw_commits.json"
-
-    @property
-    def scenarios_dir(self) -> Path:
-        return self.project_root / "scenarios"
-
-    @property
-    def transcripts_dir(self) -> Path:
-        return self.project_root / "transcripts"
-
-    @property
-    def openclaw_workspace(self) -> Path:
-        return self.project_root / "openclaw-workspace"
 
     @property
     def native_ground_truth_path(self) -> Path:
