@@ -41,20 +41,14 @@ def _commit_from_github(item: dict) -> GitHubCommit:
 
 def _fetch_window(
     config: EvalConfig,
+    client: httpx.Client,
     per_page: int,
     anchor_timestamp: str,
-    token: str | None,
-    transport: httpx.BaseTransport | None,
 ) -> list[GitHubCommit]:
     owner, repo = config.repo_full_name.split("/", 1)
-    headers = {"accept": "application/vnd.github+json"}
-    if token:
-        headers["authorization"] = f"Bearer {token}"
-    client = httpx.Client(timeout=30, transport=transport, trust_env=False)
     response = client.get(
         f"https://api.github.com/repos/{owner}/{repo}/commits",
         params={"per_page": per_page, "until": anchor_timestamp},
-        headers=headers,
     )
     response.raise_for_status()
     return [_commit_from_github(item) for item in response.json()]
@@ -66,8 +60,12 @@ def build_ground_truth(
     token: str | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> NativeGroundTruth:
-    baseline = _fetch_window(config, 5, anchor_timestamp, token, transport)
-    expanded = _fetch_window(config, 10, anchor_timestamp, token, transport)
+    headers = {"accept": "application/vnd.github+json"}
+    if token:
+        headers["authorization"] = f"Bearer {token}"
+    with httpx.Client(timeout=30, transport=transport, trust_env=False, headers=headers) as client:
+        baseline = _fetch_window(config, client, 5, anchor_timestamp)
+        expanded = _fetch_window(config, client, 10, anchor_timestamp)
     baseline_shas = {commit.sha for commit in baseline}
     newly_exposed = [commit.sha for commit in expanded if commit.sha not in baseline_shas]
     return NativeGroundTruth(

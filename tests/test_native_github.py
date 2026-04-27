@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 
 import httpx
+import pytest
 
+import openclaw_watchdog_eval.native_github as native_github
 from openclaw_watchdog_eval.config import EvalConfig
 from openclaw_watchdog_eval.native_github import build_ground_truth, read_ground_truth, write_ground_truth
 
@@ -50,6 +52,49 @@ def test_build_ground_truth_fetches_baseline_and_expanded(tmp_path: Path) -> Non
         "sha-9",
     ]
     assert truth.newly_exposed_shas == ["sha-5", "sha-6", "sha-7", "sha-8", "sha-9"]
+
+
+def test_build_ground_truth_reuses_and_closes_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    real_client = httpx.Client
+    created_clients: list[TrackingClient] = []
+
+    class TrackingClient:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            self.client = real_client(*args, **kwargs)
+            self.closed = False
+            self.entered = False
+            self.per_pages: list[str] = []
+            created_clients.append(self)
+
+        def __enter__(self) -> "TrackingClient":
+            self.entered = True
+            self.client.__enter__()
+            return self
+
+        def __exit__(self, *exc_info: object) -> None:
+            self.closed = True
+            self.client.__exit__(*exc_info)
+
+        def get(self, *args: object, **kwargs: object) -> httpx.Response:
+            params = kwargs["params"]
+            assert isinstance(params, dict)
+            self.per_pages.append(str(params["per_page"]))
+            return self.client.get(*args, **kwargs)
+
+    monkeypatch.setattr(native_github.httpx, "Client", TrackingClient)
+
+    truth = build_ground_truth(
+        config=EvalConfig(project_root=tmp_path),
+        anchor_timestamp="2026-04-27T00:00:00Z",
+        token=None,
+        transport=httpx.MockTransport(_github_response),
+    )
+
+    assert truth.newly_exposed_shas == ["sha-5", "sha-6", "sha-7", "sha-8", "sha-9"]
+    assert len(created_clients) == 1
+    assert created_clients[0].entered is True
+    assert created_clients[0].closed is True
+    assert created_clients[0].per_pages == ["5", "10"]
 
 
 def test_ground_truth_round_trip(tmp_path: Path) -> None:
